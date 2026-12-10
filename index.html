@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>へんしんカメラ</title>
-<meta name="claude:search" content="幼児向けのARカメラアプリ。カメラに映った自分の顔にねこやライオンのおめんが重なって変身でき、指で空中や画面にお絵かきできる。大きなシャッターで写真を撮り、保存や削除は長押しの保護者用操作。キッズARカメラ、変身フィルター、おえかきカメラ。">
+<meta name="claude:search" content="幼児向けのARカメラアプリ。カメラに映った自分の顔にねこやライオン、サンタやパンダ、プリンセスのおめんが重なって変身でき、指で空中や画面にお絵かきできる。大きなシャッターで写真を撮り、保存や削除は長押しの保護者用操作。キッズARカメラ、変身フィルター、おえかきカメラ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -234,6 +234,38 @@ const MASKS=[
     ctx.strokeStyle='#E0A100';ctx.lineWidth=u*.05;ctx.lineJoin='round';ctx.stroke();
     [['#FF5E5B',0],['#3D8BFF',-.5],['#19B39C',.5]].forEach(([c,x])=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x*w,y-h*.18,u*.08,0,7);ctx.fill()});
     for(const x of[-1,0,1]){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x*w*(x?1:0),y-h*(x?.55:1),u*.07,0,7);ctx.fill()}
+    blush(u)}},
+  {n:'サンタさん',say:'ホッホッホー',draw(u,top,chin){
+    const b=top+u*.05;ctx.fillStyle='#E63946';ctx.beginPath();ctx.moveTo(-u*.92,b);ctx.quadraticCurveTo(-u*.35,top-u*1.45,u*1.05,top-u*.95);ctx.lineTo(u*.88,b);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(u*1.05,top-u*.95,u*.2,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(0,b,u*1.02,u*.2,0,0,7);ctx.fill();
+    for(let i=0;i<=8;i++){const a=Math.PI*(.12+.76*i/8);ctx.beginPath();ctx.arc(Math.cos(a)*u*.78,u*.25+Math.sin(a)*(chin-u*.12),u*.3,0,7);ctx.fill()}
+    for(let i=0;i<=4;i++){const a=Math.PI*(.3+.4*i/4);ctx.beginPath();ctx.arc(Math.cos(a)*u*.5,u*.4+Math.sin(a)*(chin-u*.2),u*.26,0,7);ctx.fill()}
+    for(const k of[-1,1]){ctx.beginPath();ctx.ellipse(k*u*.2,u*.16,u*.22,u*.1,k*-.25,0,7);ctx.fill()}
+    blush(u)}},
+  {n:'トナカイ',say:'シャンシャン',draw(u,top){
+    ctx.strokeStyle='#8B5A2B';ctx.lineCap='round';ctx.lineWidth=u*.12;
+    for(const k of[-1,1]){ctx.beginPath();ctx.moveTo(k*u*.42,top+u*.05);ctx.lineTo(k*u*.72,top-u*1.0);ctx.moveTo(k*u*.56,top-u*.45);ctx.lineTo(k*u*1.0,top-u*.62);ctx.moveTo(k*u*.65,top-u*.75);ctx.lineTo(k*u*.38,top-u*1.08);ctx.stroke();
+      ctx.save();ctx.translate(k*u*.98,top+u*.28);ctx.rotate(k*1.1);ctx.fillStyle='#A9713F';ctx.beginPath();ctx.ellipse(0,0,u*.14,u*.3,0,0,7);ctx.fill();ctx.fillStyle='#F2C9A0';ctx.beginPath();ctx.ellipse(0,0,u*.07,u*.18,0,0,7);ctx.fill();ctx.restore()}
+    blush(u);ctx.fillStyle='#4A2C17';ctx.beginPath();ctx.ellipse(0,0,u*.2,u*.15,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(-u*.06,-u*.05,u*.045,0,7);ctx.fill()}},
+  {n:'きょうりゅう',say:'ギャオーッ',draw(u,top){
+    for(let i=0;i<5;i++){const x=(i-2)*u*.34,y=top+u*.12+(x/u)**2*u*.45,h=u*(i===2?.62:.48);ctx.fillStyle=i%2?'#9BD94A':'#3FA34D';ctx.beginPath();ctx.moveTo(x-u*.17,y);ctx.lineTo(x,y-h);ctx.lineTo(x+u*.17,y);ctx.closePath();ctx.fill()}
+    ctx.fillStyle='rgba(63,163,77,.55)';for(const[x,y,r]of[[-.62,-.05,.08],[-.7,.15,.06],[.62,-.05,.08],[.7,.15,.06],[-.15,top/u*.75,.07],[.18,top/u*.7,.06]]){ctx.beginPath();ctx.arc(x*u,y*u,r*u,0,7);ctx.fill()}
+    ctx.fillStyle='#2B2440';for(const k of[-1,1]){ctx.beginPath();ctx.ellipse(k*u*.07,u*.02,u*.035,u*.05,0,0,7);ctx.fill()}blush(u)}},
+  {n:'パンダ',say:'もぐもぐ',draw(u,top){
+    ctx.fillStyle='#1E1E24';for(const k of[-1,1]){ctx.beginPath();ctx.arc(k*u*.7,top+u*.02,u*.33,0,7);ctx.fill()}
+    ctx.fillStyle='rgba(30,30,36,.5)';for(const k of[-1,1]){ctx.save();ctx.translate(k*u*.37,top*.43);ctx.rotate(k*.5);ctx.beginPath();ctx.ellipse(0,0,u*.23,u*.17,0,0,7);ctx.fill();ctx.restore()}
+    blush(u);nose(u,'#1E1E24')}},
+  {n:'プリンセス',say:'ごきげんよう',draw(u,top){
+    const y=top-u*.02,yb=x=>y+u*.12*(x/.72)**2,pk=[[-.6,.26],[-.31,.4],[0,.58],[.31,.4],[.6,.26]];
+    ctx.beginPath();ctx.moveTo(-.74*u,yb(-.74));let px=-.74;
+    for(const[x,h]of pk){const vx=(px+x)/2;ctx.lineTo(vx*u,yb(vx)-u*.1);ctx.lineTo(x*u,yb(x)-h*u);px=x}
+    ctx.lineTo(.74*u,yb(.74));for(let x=.74;x>=-.74;x-=.074)ctx.lineTo(x*u,yb(x)+u*.11);ctx.closePath();
+    ctx.fillStyle='#F7D35E';ctx.fill();ctx.strokeStyle='#E0A100';ctx.lineWidth=u*.035;ctx.lineJoin='round';ctx.stroke();
+    ctx.shadowBlur=0;ctx.fillStyle='#fff';for(const[x,h]of pk){ctx.beginPath();ctx.arc(x*u,yb(x)-h*u,u*.06,0,7);ctx.fill()}
+    ctx.fillStyle='#FF4F9A';ctx.beginPath();ctx.moveTo(0,yb(0)-u*.36);ctx.quadraticCurveTo(u*.13,yb(0)-u*.12,0,yb(0)-u*.02);ctx.quadraticCurveTo(-u*.13,yb(0)-u*.12,0,yb(0)-u*.36);ctx.fill();
+    [['#8E6CFF',-.31],['#3D8BFF',.31]].forEach(([c,x])=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x*u,yb(x)-u*.1,u*.07,0,7);ctx.fill()});
+    for(const[x,yy,ph]of[[-.95,-.3,0],[.98,-.45,2],[-.85,-1.0,4],[.8,-1.05,1]]){const z=u*.09*(1+.5*Math.sin(t/220+ph));ctx.save();ctx.translate(x*u,top+yy*u*.5);starPath(z,4,.3);ctx.fillStyle='#FFF3A8';ctx.fill();ctx.restore()}
+    for(const k of[-1,1]){ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.15)';ctx.lineWidth=u*.02;ctx.beginPath();ctx.arc(k*u*1.0,u*.32,u*.075,0,7);ctx.fill();ctx.stroke()}
     blush(u)}}
 ];
 
