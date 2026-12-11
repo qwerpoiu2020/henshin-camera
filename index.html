@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>へんしんカメラ</title>
-<meta name="claude:search" content="幼児向けのARカメラアプリ。カメラに映った自分の顔にねこやライオン、サンタやひよこ、こぶた、プリンセスのおめんが重なって変身でき、指で空中や画面にお絵かきでき、いないいないばあ、しゃぼん玉わり、笑顔でお花が咲く遊びもある。大きなシャッターで写真を撮り、保存や削除は長押しの保護者用操作。キッズARカメラ、変身フィルター、おえかきカメラ。">
+<meta name="claude:search" content="幼児向けのARカメラアプリ。カメラに映った自分の顔にねこやライオン、サンタやひよこ、こぶた、プリンセスのおめんが重なって変身でき、指で空中や画面にお絵かきでき、いないいないばあ、しゃぼん玉わり、口でパンを食べる遊び、笑顔でお花が咲く遊びもある。大きなシャッターで写真を撮り、保存や削除は長押しの保護者用操作。キッズARカメラ、変身フィルター、おえかきカメラ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -323,7 +323,7 @@ function detect(){
   if(mpState!=='ready'||!src)return;const[sw]=srcSize();if(!sw)return;
   if(src===video&&video.currentTime===lastTS)return;lastTS=src===video?video.currentTime:lastTS;
   const now=performance.now();
-  try{if(S.mask||S.peek||S.smile){const r=faceLM.detectForVideo(src,now);faces=r.faceLandmarks||[];blends=r.faceBlendshapes||[]}else{faces=[];blends=[]}}catch(e){faces=[];blends=[]}
+  try{if(S.mask||S.peek||S.smile||PENS[S.pen].k==='food'){const r=faceLM.detectForVideo(src,now);faces=r.faceLandmarks||[];blends=r.faceBlendshapes||[]}else{faces=[];blends=[]}}catch(e){faces=[];blends=[]}
   try{hands=S.air||PENS[S.pen].k==='bubble'?handLM.detectForVideo(src,now+.1).landmarks||[]:[]}catch(e){hands=[]}
 }
 
@@ -411,7 +411,37 @@ function drawBubbles(){
     ctx.restore()}
 }
 
-const PENS=[{n:'にじペン',l:'にじ',k:'rainbow'},{n:'きらきらペン',l:'きらきら',k:'sparkle'},{n:'スタンプ',l:'スタンプ',k:'stamp'},{n:'しゃぼんだま',l:'しゃぼん',k:'bubble'}];
+/* ---------- ぱくぱく パン ---------- */
+let foods=[],lastFood=0,eats=[];
+const FOODS=['pan','croissant','melon','donut','ichigo'];
+function addFood(x,y){const m=Math.min(W,H);foods.push({x,y,r:m*(.065+Math.random()*.03),v:m*(.0018+Math.random()*.0015),k:FOODS[Math.random()*FOODS.length|0],s:Math.random()*9,born:t,eat:0})}
+function eatF(f,x,y,u){f.eat=t;eats.push({x,y,u,born:t});tone(700,.08,'square',.08,500);setTimeout(()=>tone(520,.1,'square',.08,380),110);for(let i=0;i<8;i++)spawn(f.x,f.y,'#E8B46A',f.r*.2)}
+function drawFood(k,s){
+  if(k==='pan'){const path=c=>{ctx.beginPath();ctx.moveTo(-s*.78*c,s*.8*c);ctx.lineTo(-s*.78*c,-s*.2*c);ctx.bezierCurveTo(-s*1.05*c,-s*1.0*c,-s*.05*c,-s*1.08*c,0,-s*.72*c);ctx.bezierCurveTo(s*.05*c,-s*1.08*c,s*1.05*c,-s*1.0*c,s*.78*c,-s*.2*c);ctx.lineTo(s*.78*c,s*.8*c);ctx.closePath()};
+    path(1);ctx.fillStyle='#C98A4B';ctx.fill();ctx.shadowBlur=0;ctx.save();ctx.translate(0,s*.06);path(.8);ctx.fillStyle='#FFF3D6';ctx.fill();ctx.restore()}
+  else if(k==='croissant'){for(const i of[-2,2,-1,1,0]){const a=Math.abs(i);ctx.save();ctx.translate(i*s*.36,a*a*s*.1-s*.1);ctx.rotate(i*.4);ctx.beginPath();ctx.ellipse(0,0,s*(.34-a*.06),s*(.55-a*.12),0,0,7);ctx.fillStyle=a===2?'#D48A2A':'#E8A23A';ctx.fill();ctx.strokeStyle='#B8741A';ctx.lineWidth=s*.05;ctx.stroke();ctx.restore()}}
+  else if(k==='melon'){ctx.beginPath();ctx.arc(0,0,s*.9,0,7);ctx.fillStyle='#F5D76E';ctx.fill();ctx.shadowBlur=0;ctx.save();ctx.clip();ctx.strokeStyle='#DDB44A';ctx.lineWidth=s*.07;for(let d=-1.2;d<=1.2;d+=.38){ctx.beginPath();ctx.moveTo(-s,d*s-s);ctx.lineTo(s,d*s+s);ctx.stroke();ctx.beginPath();ctx.moveTo(-s,d*s+s);ctx.lineTo(s,d*s-s);ctx.stroke()}ctx.restore();ctx.beginPath();ctx.arc(0,0,s*.9,0,7);ctx.strokeStyle='#D9A93F';ctx.lineWidth=s*.06;ctx.stroke()}
+  else if(k==='donut'){ctx.beginPath();ctx.arc(0,0,s*.9,0,7);ctx.moveTo(s*.32,0);ctx.arc(0,0,s*.32,0,7,true);ctx.fillStyle='#C68642';ctx.fill('evenodd');ctx.shadowBlur=0;
+    ctx.beginPath();for(let i=0;i<=40;i++){const a=i/40*Math.PI*2,r=s*(.76+.05*Math.sin(a*7));ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.moveTo(s*.4,0);ctx.arc(0,0,s*.4,0,7,true);ctx.fillStyle='#FF8FB8';ctx.fill('evenodd');
+    ['#fff','#FFD23F','#3D8BFF','#19B39C','#fff','#FFD23F','#3D8BFF','#19B39C'].forEach((c,i)=>{const a=i*.8+.3,r=s*(.52+.12*(i%2));ctx.save();ctx.translate(Math.cos(a)*r,Math.sin(a)*r);ctx.rotate(a*2);ctx.fillStyle=c;ctx.fillRect(-s*.07,-s*.02,s*.14,s*.04);ctx.restore()})}
+  else{ctx.beginPath();ctx.moveTo(0,s*.9);ctx.bezierCurveTo(-s*1.0,s*.2,-s*.8,-s*.6,0,-s*.5);ctx.bezierCurveTo(s*.8,-s*.6,s*1.0,s*.2,0,s*.9);ctx.fillStyle='#F23B4F';ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle='#FFE08A';for(const[x,y]of[[-.35,-.15],[0,-.2],[.35,-.15],[-.2,.15],[.2,.15],[0,.45]]){ctx.beginPath();ctx.ellipse(x*s,y*s,s*.04,s*.06,0,0,7);ctx.fill()}
+    ctx.fillStyle='#3FA34D';for(let i=0;i<5;i++){ctx.save();ctx.translate(0,-s*.55);ctx.rotate(-Math.PI/2+(i-2)*.55);ctx.beginPath();ctx.ellipse(s*.2,0,s*.22,s*.08,0,0,7);ctx.fill();ctx.restore()}}
+}
+function drawFoods(){
+  const m=Math.min(W,H);
+  if(PENS[S.pen].k==='food'&&t-lastFood>1100&&foods.filter(f=>!f.eat).length<7){lastFood=t;addFood(m*.08+Math.random()*(W-m*.16),H+m*.1)}
+  const mouths=[];for(const lm of faces){const g=geom(lm),up=mp(lm[13]),lo=mp(lm[14]);if(g.u>8&&dist(up,lo)/g.u>.16)mouths.push({x:(up.x+lo.x)/2,y:(up.y+lo.y)/2,u:g.u})}
+  for(const f of foods)if(!f.eat)for(const mo of mouths)if(Math.hypot(f.x-mo.x,f.y-mo.y)<f.r+mo.u*.3){eatF(f,mo.x,mo.y,mo.u);break}
+  foods=foods.filter(f=>!(f.eat&&t-f.eat>300)&&f.y>-f.r*2);
+  for(const f of foods){if(!f.eat){f.y-=f.v;f.x+=Math.sin(t/800+f.s)*f.r*.015}
+    const k=f.eat?Math.max(0,1-(t-f.eat)/300):Math.min(1,(t-f.born)/300);
+    ctx.save();ctx.translate(f.x,f.y);ctx.rotate(Math.sin(t/600+f.s)*.15);ctx.scale(k,k);ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowBlur=f.r*.15;drawFood(f.k,f.r);ctx.restore()}
+  eats=eats.filter(e=>t-e.born<900);
+  for(const e of eats){ctx.save();ctx.globalAlpha=Math.min(1,(900-(t-e.born))/300);bubble('ぱくっ!',e.x-e.u*2,e.y,e.u*1.2);ctx.restore()}
+}
+
+const PENS=[{n:'にじペン',l:'にじ',k:'rainbow'},{n:'きらきらペン',l:'きらきら',k:'sparkle'},{n:'スタンプ',l:'スタンプ',k:'stamp'},{n:'しゃぼんだま',l:'しゃぼん',k:'bubble'},{n:'ぱくぱくパン',l:'ぱくぱく',k:'food'}];
 function line(pts,wid,alphaFn){
   ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=wid;
   for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];ctx.globalAlpha=alphaFn?alphaFn(b):1;ctx.strokeStyle=`hsl(${b.h},95%,60%)`;ctx.beginPath();ctx.moveTo(a.x*W,a.y*H);ctx.lineTo(b.x*W,b.y*H);ctx.stroke()}
@@ -437,7 +467,7 @@ function drawAir(){
   for(const lm of hands){const p=mp(lm[8]);ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(p.x,p.y,m*.022,0,7);ctx.fill()}
 }
 let lastNow=0;
-function loop(now){const dt=Math.min(100,now-(lastNow||now));lastNow=now;t=now;if(src){detect();updSmile(dt);updPeek();drawSource();drawMasks();drawStrokes();drawBubbles();drawAir();drawParts()}requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(100,now-(lastNow||now));lastNow=now;t=now;if(src){detect();updSmile(dt);updPeek();drawSource();drawMasks();drawStrokes();drawBubbles();drawFoods();drawAir();drawParts()}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
 /* ---------- カメラ ---------- */
@@ -458,6 +488,7 @@ $('#go').addEventListener('click',()=>{au();tone(660,.2,'triangle',.18,990);$('#
 const rel=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}};
 cv.addEventListener('pointerdown',e=>{
   if(!src||busy)return;$('#hint').style.opacity=0;const p=rel(e),P=PENS[S.pen];
+  if(P.k==='food'){const x=p.x*W,y=p.y*H;let hit=null;for(const f of foods)if(!f.eat&&Math.hypot(x-f.x,y-f.y)<f.r)hit=f;if(hit)eatF(hit,hit.x,hit.y,Math.min(W,H)*.15);else{addFood(x,y);tone(660,.12,'sine',.12,880)}return}
   if(P.k==='bubble'){const x=p.x*W,y=p.y*H;let hit=null;for(const b of bubbles)if(!b.pop&&Math.hypot(x-b.x,y-b.y)<b.r)hit=b;if(hit)popB(hit);else{addBub(x,y);tone(660,.12,'sine',.12,880)}return}
   if(P.k==='stamp'){stamps.push({k:KN[Math.random()*KN.length|0],...p,s:.07+Math.random()*.05,rot:(Math.random()-.5)*.6,seed:Math.random()*9,born:t});if(stamps.length>40)stamps.shift();tone(SCALE[Math.random()*6|0],.18);return}
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
@@ -471,7 +502,7 @@ cv.addEventListener('pointermove',e=>{
 });
 ['pointerup','pointercancel'].forEach(v=>cv.addEventListener(v,()=>{cur=null}));
 
-$('#clr').addEventListener('click',()=>{if(!strokes.length&&!stamps.length&&!bubbles.length)return;strokes=[];stamps=[];trail=[];bubbles=[];tone(1200,.3,'sine',.15,300);say('ぜんぶ けしたよ')});
+$('#clr').addEventListener('click',()=>{if(!strokes.length&&!stamps.length&&!bubbles.length&&!foods.length)return;strokes=[];stamps=[];trail=[];bubbles=[];foods=[];tone(1200,.3,'sine',.15,300);say('ぜんぶ けしたよ')});
 let tt;function say(s){const el=$('#toast');el.textContent=s;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1400)}
 $('#maskBtn').addEventListener('click',()=>{
   $('#hint').style.opacity=0;
@@ -535,7 +566,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&src===vid
 
 /* テスト用(?test のときだけ):にせの顔と手を入れる */
 let fk={f:[],h:[],b:[]};
-if(TEST)window.KC={fake(f,h,b){fk={f,h,b:b||[]};mpState='ready';faceLM={detectForVideo:()=>({faceLandmarks:fk.f,faceBlendshapes:fk.b})};handLM={detectForVideo:()=>({landmarks:fk.h})}}};
+if(TEST)window.KC={atMouth(){const a=mp(faces[0][13]);addFood(a.x,a.y+Math.min(W,H)*.12)},fake(f,h,b){fk={f,h,b:b||[]};mpState='ready';faceLM={detectForVideo:()=>({faceLandmarks:fk.f,faceBlendshapes:fk.b})};handLM={detectForVideo:()=>({landmarks:fk.h})}}};
 }
 </script>
 </body>
