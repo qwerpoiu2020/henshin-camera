@@ -142,16 +142,18 @@ button:focus-visible,label.btn:focus-within{outline:4px solid var(--blu);outline
     <div class="row">カメラ<button class="pill" id="optFlip">きりかえ</button></div>
     <div class="row">しゃしん <span id="nPh">0まい</span><button class="pill hold" id="saveAll">ぜんぶ保存</button></div>
     <div class="row">しゃしんを ぜんぶけす<button class="pill red hold" id="delAll">ながおし</button></div>
-    <p>「保存」「けす」は長押しで動きます(子どもの誤操作よけ)。手の認識をオフにすると、古い端末でも動きが軽くなります。</p>
+    <p>「保存」「けす」は、押し続けてバーが緑になったら指を離すと動きます(子どもの誤操作よけ)。スマホでは「保存」で共有メニューが開くので、「画像を保存」を選ぶと写真アプリに入ります。手の認識をオフにすると、古い端末でも動きが軽くなります。</p>
     <button class="big" id="menuClose">とじる</button>
   </div>
 </div>
 
 <style>
-.viewer{background:rgba(15,15,30,.94);grid-template-rows:auto minmax(0,1fr) auto;gap:12px;place-items:stretch}
+.viewer{background:rgba(15,15,30,.94);grid-template-rows:auto minmax(0,1fr) auto auto;gap:12px;place-items:stretch}
 .viewer .top,.viewer .bot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.viewer .pic{display:grid;place-items:center;min-height:0}
-.viewer img{max-width:100%;max-height:100%;border-radius:20px;border:6px solid #fff;object-fit:contain}
+.viewer .pic{position:relative;min-height:0}
+.viewer img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;border-radius:20px;border:6px solid #fff;object-fit:contain;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.vtip{color:#fff;opacity:.75;font:700 13px/1.5 system-ui,sans-serif;text-align:center;margin:0}
+.hold.ready::after{background:var(--grn)}
 .circ{width:64px;height:64px;border-radius:50%;background:#fff;color:#2B2440;font-size:30px;display:grid;place-items:center}
 .vbtn{min-height:52px;padding:0 18px;border-radius:16px;background:var(--bar);font-size:17px}
 .vcount{color:#fff;font-size:20px}
@@ -159,10 +161,11 @@ button:focus-visible,label.btn:focus-within{outline:4px solid var(--blu);outline
 <div class="layer viewer" id="viewer">
   <div class="top"><span class="vcount" id="vNum"></span><button class="circ" id="vClose" aria-label="とじる">×</button></div>
   <div class="pic"><img id="vImg" alt="とったしゃしん"></div>
+  <p class="vtip">おうちの方へ:「保存」「けす」は、押し続けてバーが緑になったら指を離します。保存では共有メニューが開きます。「画像を保存」で写真アプリに入ります。うまくいかないときは、写真を長押しして保存してください。</p>
   <div class="bot">
     <button class="circ" id="vPrev" aria-label="まえ">‹</button>
-    <button class="vbtn hold" id="vSave">保存(ながおし)</button>
-    <button class="vbtn hold" id="vDel">けす(ながおし)</button>
+    <button class="vbtn hold" id="vSave">保存</button>
+    <button class="vbtn hold" id="vDel">けす</button>
     <button class="circ" id="vNext" aria-label="つぎ">›</button>
   </div>
 </div>
@@ -519,22 +522,33 @@ $('#shut').addEventListener('click',async()=>{
   if(!src||busy)return;busy=true;
   if(S.count){const c=$('#count');for(const n of[3,2,1]){c.innerHTML=`<span>${n}</span>`;tone(n===1?880:660,.18,'sine',.2);await wait(800)}c.innerHTML=''}
   snap();const f=$('#flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
-  try{photos.push(cv.toDataURL('image/jpeg',.9));if(photos.length>60)photos.shift()}catch(e){}
-  const th=$('#thumb');$('#thumbImg').src=photos[photos.length-1]||'';th.classList.add('has');th.classList.remove('bump');void th.offsetWidth;th.classList.add('bump');
-  $('#nPh').textContent=photos.length+'まい';
+  let blob=null;try{blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.88))}catch(e){}
+  if(!blob){try{const d=cv.toDataURL('image/jpeg',.88),b=atob(d.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);blob=new Blob([a],{type:'image/jpeg'})}catch(e){}}
+  if(blob){photos.push({blob,url:URL.createObjectURL(blob),name:`henshin-camera-${stampName()}.jpg`});if(photos.length>60)URL.revokeObjectURL(photos.shift().url);refreshThumb(true)}
+  else say('しゃしんが とれなかったよ');
   await wait(400);busy=false;
   if(src===img)$('#noCam').classList.add('on');
 });
 
 /* ---------- ながおし ---------- */
-function hold(el,fn,ms=1200){let tm;
-  const end=()=>{clearTimeout(tm);el.classList.remove('holding')};
-  el.addEventListener('pointerdown',e=>{e.preventDefault();el.classList.add('holding');tm=setTimeout(()=>{end();fn()},ms)});
-  ['pointerup','pointerleave','pointercancel'].forEach(v=>el.addEventListener(v,end));
+function hold(el,fn,ms=1200){let tm,st=0;
+  const end=()=>{clearTimeout(tm);st=0;el.classList.remove('holding','ready')};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();st=performance.now();el.classList.add('holding');tm=setTimeout(()=>{el.classList.add('ready');tone(1047,.08,'sine',.12)},ms)});
+  el.addEventListener('pointerup',()=>{const ok=st&&performance.now()-st>=ms;end();if(ok)fn()});
+  ['pointerleave','pointercancel'].forEach(v=>el.addEventListener(v,end));
   el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.shiftKey){e.preventDefault();fn()}});
 }
 const stampName=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`};
-function save(url,i){const a=document.createElement('a');a.href=url;a.download=`henshin-camera-${stampName()}-${i+1}.jpg`;document.body.appendChild(a);a.click();a.remove()}
+const mobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
+function refreshThumb(bump){const th=$('#thumb'),last=photos[photos.length-1];$('#nPh').textContent=photos.length+'まい';
+  if(!last){th.classList.remove('has');return}$('#thumbImg').src=last.url;th.classList.add('has');if(bump){th.classList.remove('bump');void th.offsetWidth;th.classList.add('bump')}}
+async function save(list){
+  if(!list.length)return;
+  const files=list.map(p=>new File([p.blob],p.name,{type:'image/jpeg'}));
+  if(mobile&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files})}catch(e){}return}
+  for(const p of list){const a=document.createElement('a');a.href=p.url;a.download=p.name;document.body.appendChild(a);a.click();a.remove();await wait(350)}
+}
+function removePhotos(idx){for(const i of idx.sort((a,b)=>b-a)){const[p]=photos.splice(i,1);if(p)URL.revokeObjectURL(p.url)}refreshThumb(false)}
 
 /* ---------- おとなメニュー ---------- */
 const menu=$('#menu');
@@ -545,22 +559,22 @@ function pill(el,key){const u=()=>{el.textContent=S[key]?'オン':'オフ';el.cl
   el.addEventListener('click',()=>{S[key]=!S[key];u();if(key==='air'){hands=[];trail=[]}try{localStorage.setItem('hc-'+key,S[key]?'1':'0')}catch(e){}});u()}
 pill($('#optCount'),'count');pill($('#optSound'),'sound');pill($('#optAir'),'air');pill($('#optPeek'),'peek');pill($('#optSmile'),'smile');
 $('#optFlip').addEventListener('click',()=>{S.facing=S.facing==='user'?'environment':'user';startCam();menu.classList.remove('on')});
-hold($('#saveAll'),async()=>{for(let i=0;i<photos.length;i++){save(photos[i],i);await wait(350)}});
-hold($('#delAll'),()=>{photos=[];$('#thumb').classList.remove('has');$('#nPh').textContent='0まい';say('しゃしんを けしたよ')});
+hold($('#saveAll'),()=>save(photos.slice()));
+hold($('#delAll'),()=>{removePhotos(photos.map((_,i)=>i));say('しゃしんを けしたよ')});
 
 /* ---------- しゃしんを みる ---------- */
 const viewer=$('#viewer');
-function show(){if(!photos.length){viewer.classList.remove('on');return}vi=(vi+photos.length)%photos.length;$('#vImg').src=photos[vi];$('#vNum').textContent=`${vi+1} / ${photos.length}`}
+function show(){if(!photos.length){viewer.classList.remove('on');return}vi=(vi+photos.length)%photos.length;$('#vImg').src=photos[vi].url;$('#vNum').textContent=`${vi+1} / ${photos.length}`}
 $('#thumb').addEventListener('click',()=>{if(!photos.length){tone(300,.15);return}vi=photos.length-1;show();viewer.classList.add('on')});
 $('#vClose').addEventListener('click',()=>viewer.classList.remove('on'));
 $('#vPrev').addEventListener('click',()=>{vi--;show();tone(600,.1)});
 $('#vNext').addEventListener('click',()=>{vi++;show();tone(750,.1)});
-hold($('#vSave'),()=>save(photos[vi],vi));
-hold($('#vDel'),()=>{photos.splice(vi,1);$('#nPh').textContent=photos.length+'まい';if(!photos.length)$('#thumb').classList.remove('has');else $('#thumbImg').src=photos[photos.length-1];show()});
+hold($('#vSave'),()=>save([photos[vi]]));
+hold($('#vDel'),()=>{removePhotos([vi]);show()});
 document.addEventListener('keydown',e=>{if(!viewer.classList.contains('on'))return;if(e.key==='ArrowLeft'){vi--;show()}if(e.key==='ArrowRight'){vi++;show()}if(e.key==='Escape')viewer.classList.remove('on')});
 
 /* ---------- ごそうさ よけ ---------- */
-document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>{if(e.target.id!=='vImg')e.preventDefault()});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&src===video&&video.paused)video.play().catch(()=>{})});
 
