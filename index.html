@@ -272,10 +272,6 @@ const MASKS=[
     blush(u);
     ctx.fillStyle='#FF9F1C';ctx.beginPath();ctx.moveTo(-u*.15,u*.02);ctx.lineTo(0,-u*.1);ctx.lineTo(u*.15,u*.02);ctx.lineTo(0,u*.15);ctx.closePath();ctx.fill();
     ctx.strokeStyle='#D97800';ctx.lineWidth=u*.025;ctx.beginPath();ctx.moveTo(-u*.15,u*.02);ctx.lineTo(u*.15,u*.02);ctx.stroke()}},
-  {n:'パンダ',say:'もぐもぐ',draw(u,top){
-    ctx.fillStyle='#1E1E24';for(const k of[-1,1]){ctx.beginPath();ctx.arc(k*u*.7,top+u*.02,u*.33,0,7);ctx.fill()}
-    ctx.fillStyle='rgba(30,30,36,.5)';for(const k of[-1,1]){ctx.save();ctx.translate(k*u*.37,top*.43);ctx.rotate(k*.5);ctx.beginPath();ctx.ellipse(0,0,u*.23,u*.17,0,0,7);ctx.fill();ctx.restore()}
-    blush(u);nose(u,'#1E1E24')}},
   {n:'こぶた',say:'ブーブー',draw(u,top){
     for(const k of[-1,1]){ctx.fillStyle='#FFA7C4';ctx.beginPath();ctx.moveTo(k*u*.3,top+u*.02);ctx.quadraticCurveTo(k*u*.75,top-u*.75,k*u*1.02,top-u*.3);ctx.quadraticCurveTo(k*u*.9,top+u*.15,k*u*.62,top+u*.28);ctx.closePath();ctx.fill();
       ctx.fillStyle='#FF7FA8';ctx.beginPath();ctx.moveTo(k*u*.45,top+u*.02);ctx.quadraticCurveTo(k*u*.75,top-u*.5,k*u*.9,top-u*.25);ctx.quadraticCurveTo(k*u*.82,top+u*.05,k*u*.62,top+u*.15);ctx.closePath();ctx.fill()}
